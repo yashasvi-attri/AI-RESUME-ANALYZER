@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Screening System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="page-wrapper">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo-icon">📄</div>
+            <h1>AI Resume Screening System</h1>
+            <p class="subtitle">Compare multiple resumes against a job description using TF-IDF &amp; Cosine Similarity</p>
+        </header>
+
+        <!-- Flash messages from Flask -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-container">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Main form card -->
+        <main class="card main-card">
+            <form id="analyzeForm" action="{{ url_for('analyze') }}" method="POST" enctype="multipart/form-data">
+
+                <!-- Job description -->
+                <section class="form-section">
+                    <label for="job_description" class="section-label">
+                        <span class="label-icon">💼</span> Job Description
+                    </label>
+                    <textarea
+                        id="job_description"
+                        name="job_description"
+                        rows="8"
+                        placeholder="Paste the job description here...&#10;&#10;Example: We are looking for a Python developer with experience in Flask, machine learning, and data analysis..."
+                        required
+                    ></textarea>
+                </section>
+
+                <!-- Resume upload -->
+                <section class="form-section">
+                    <label class="section-label">
+                        <span class="label-icon">📎</span> Upload Resumes (PDF or DOCX)
+                    </label>
+
+                    <div id="dropZone" class="drop-zone">
+                        <div class="drop-zone-content">
+                            <div class="upload-icon">⬆️</div>
+                            <p class="drop-text">Drag &amp; drop resumes here</p>
+                            <p class="drop-subtext">or click to browse files</p>
+                            <p class="drop-hint">Supports multiple PDF and DOCX files</p>
+                        </div>
+                        <input
+                            type="file"
+                            id="resumeInput"
+                            name="resumes"
+                            accept=".pdf,.docx"
+                            multiple
+                            hidden
+                        >
+                    </div>
+
+                    <!-- Selected file list -->
+                    <ul id="fileList" class="file-list"></ul>
+                </section>
+
+                <!-- Progress bar (shown during analysis) -->
+                <div id="progressContainer" class="progress-container hidden">
+                    <p class="progress-label">Analyzing resumes...</p>
+                    <div class="progress-bar-track">
+                        <div id="progressBar" class="progress-bar-fill"></div>
+                    </div>
+                    <p id="progressPercent" class="progress-percent">0%</p>
+                </div>
+
+                <!-- Action buttons -->
+                <div class="button-group">
+                    <button type="submit" id="analyzeBtn" class="btn btn-primary">
+                        <span class="btn-icon">🔍</span> Analyze Resumes
+                    </button>
+                    <button type="button" id="clearBtn" class="btn btn-secondary">
+                        <span class="btn-icon">🗑️</span> Clear All
+                    </button>
+                </div>
+            </form>
+        </main>
+
+        <!-- Info cards -->
+        <section class="info-grid">
+            <article class="info-card">
+                <h3>📊 TF-IDF</h3>
+                <p>Converts text into numeric vectors based on important keywords.</p>
+            </article>
+            <article class="info-card">
+                <h3>📐 Cosine Similarity</h3>
+                <p>Measures how closely resume content matches the job description.</p>
+            </article>
+            <article class="info-card">
+                <h3>🏆 Smart Ranking</h3>
+                <p>Automatically ranks candidates from best to least match.</p>
+            </article>
+        </section>
+
+        <footer class="footer">
+            <p>College Project &mdash; Basic NLP Resume Screening | No paid APIs required</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
